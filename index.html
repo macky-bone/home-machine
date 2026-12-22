@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ほめるだけの機械</title>
+<meta name="claude:search" content="ボタンを押すと、息をしているだけでも全力でほめてくれるロボット。起きた、働いた、失敗したなどの場面や自分で書いたことをほめ、声でも読み上げ、最後は名前入りの表彰状を画像で保存できる。押すほど大げさになる、ゆるい自己肯定ジョークツール。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=M+PLUS+Rounded+1c:wght@700;900&family=Yuji+Syuku&display=swap">
+<style>
+:root{color-scheme:light;--bg:#b7a4ff;--ink:#2a1c5e;--yel:#ffd23f;--red:#ff4d5e;--paper:#fffdf6;--d:"RocknRoll One","M PLUS Rounded 1c",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.45 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;min-height:46px}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;max-width:680px;margin:auto;padding:10px 14px max(12px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;font:400 clamp(21px,6vw,32px)/1.1 var(--d)}
+#sound{background:var(--paper);border-radius:23px;padding:0 13px;font-size:14px;white-space:nowrap}
+#bub{background:var(--paper);border-radius:22px;padding:10px 18px 12px;text-align:center;position:relative;min-height:122px;display:grid;align-content:center;gap:2px}
+#bub::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-13px;border:13px solid transparent;border-top-color:var(--paper);border-bottom:0;border-top-width:17px}
+#why{margin:0;font-size:17px;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
+#big{margin:0;font:400 clamp(27px,8.2vw,42px)/1.2 var(--d);color:var(--red);word-break:auto-phrase;text-wrap:balance}
+#bub.p #big{animation:pp .35s cubic-bezier(.3,1.7,.5,1)}@keyframes pp{0%{transform:scale(.3)}100%{transform:none}}
+#bub a{color:inherit}
+#bot{flex:1;min-height:0;width:100%;overflow:visible;margin-top:6px}
+#btn{cursor:pointer;outline:none}#btn:focus-visible #cap ellipse{stroke:#2a1c5e;stroke-width:5}
+#btn:active #cap{transform:translateY(7px)}
+.go #armL{animation:al .17s 6 alternate}.go #armR{animation:ar .17s 6 alternate}.go #body{animation:bo .17s 6 alternate}
+#armL{transform-origin:112px 190px}#armR{transform-origin:288px 190px}
+@keyframes al{to{transform:rotate(26deg)}}@keyframes ar{to{transform:rotate(-26deg)}}@keyframes bo{to{transform:translateY(-9px)}}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#pick button{background:#d6caff;border-radius:14px;padding:3px 4px;font-size:15px;line-height:1.15}
+#pick [aria-pressed=true]{background:var(--ink);color:#fff}
+form{display:flex;gap:7px;margin:0}
+input{flex:1;background:var(--paper);border-radius:14px;padding:0 13px;border:2px solid var(--ink);width:100%}
+input::placeholder{color:#7a70a0;font-weight:700}
+form button{background:var(--yel);border-radius:14px;padding:0 15px;font-weight:900;white-space:nowrap}
+#conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#conf i{position:absolute;top:-24px;width:11px;height:17px;animation:cf var(--t) linear both}@keyframes cf{to{transform:translate(var(--x),112vh) rotate(800deg)}}
+@media(max-height:600px){#bub{min-height:92px;padding:6px 14px 8px}#pick button,input,form button{min-height:44px}}
+</style>
+<div id="app">
+  <header><h1>ほめるだけの機械</h1><button id="sound">声：あり</button></header>
+  <div id="bub" role="status"><p id="why">おなかのボタンを押してください。</p><p id="big">ほめます。</p></div>
+  <svg id="bot" viewBox="0 0 400 300"></svg>
+  <div id="pick" role="group" aria-label="どんなとき？"></div>
+  <form id="f1"><input id="did" maxlength="30" autocomplete="off" enterkeyhint="go" aria-label="やったことを書く" placeholder="やったこと（例：皿を洗った）"><button>ほめて</button></form>
+  <form id="f2"><input id="name" maxlength="12" autocomplete="off" aria-label="呼び名" placeholder="呼び名（なくてもOK）"><button id="cert">表彰状をもらう</button></form>
+  <div id="conf" aria-hidden="true"></div>
+</div>
+
+<style>
+#ph{position:fixed;inset:0;z-index:5;background:rgba(42,28,94,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+#ph img{min-height:0;max-width:100%;max-height:calc(100% - 110px)}
+#ph p{margin:0;color:#fff;min-height:1.4em;text-align:center}
+#ph div{display:flex;gap:9px}#ph button{border-radius:25px;padding:0 22px;background:var(--paper);font-weight:900}#ph #keep{background:var(--yel)}
+</style>
+<div id="ph" role="dialog" aria-label="表彰状" hidden><img id="pic" alt="あなたの表彰状"><p id="msg" role="status"></p><div><button id="keep">保存する</button><button id="pc">とじる</button></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],L=s=>s.split('／');
+/* ---------- ほめる理由。足したいときは「／」で区切って書き足すだけ ---------- */
+const WHY={
+'何もしてない':L('今日も息をしている／まばたきを、ほぼ自動でこなしている／心臓を一度も止めていない／重力に負けていない／ボタンを、ちゃんと押せた／字が読めている／まだ爆発していない／壁をすり抜けずに暮らしている／宇宙に放り出されていない／影がきれいについている／「何もしない」を最後までやりとげた／じっとしている姿に、無駄がない／酸素の使い方がうまい／そこにいる。それがもう、いい／血を、すみずみまで配っている／髪がだまって伸びている／骨が折れずに中に入っている／天井を見るのがうまい／今日もちゃんと立体／地球の自転についていけている／体温をいい感じに保っている／鼻が顔のまんなかにある／ひざが両方とも曲がる／無音を、上手に出している／服を着ているか、これから着る／床を信じて立っている／ぼーっとするのは、脳のそうじ中だから／だれの邪魔もしていない／存在感がちょうどいい'),
+'起きた':L('起きた。あの布団に勝った／目を、両方とも開けた／夢から自力で帰ってきた／縦になった。横だったのに／朝か昼か夜に、ちゃんと起きた／アラームと話し合いで解決した／二度寝の誘いを、何回目かで断った／寝ぐせがすでに芸術／起きてすぐこの機械に来た。判断が早い／昨日を無事に終わらせてきた／枕に別れを告げた／カーテンの向こうに朝があると信じた／まぶたの重さに、筋力で勝った／夢の続きをあきらめた。大人だ／スマホのアラームを、投げずに止めた／足を床に着けた。人類の一歩だ／「あと5分」を、5分以上で切り上げた／ちゃんと今日に来た／あくびのフォームがきれい／寝ていた自分を、ひとりにしなかった'),
+'がんばった':L('やった。やらないこともできたのに／始めた。いちばん難しいやつを／途中でやめたくなったのに、いま終わっている／「あとちょっと」を本当にちょっとで終えた／座り続けた。椅子もよろこんでいる／だれも見ていないところも、やった／めんどくさいに、正面から勝った／返事をした。「はい」の発音がいい／あなたのおかげで、何かが確実に進んだ／疲れている。それは、やった人だけの証拠だ／頭から、うっすら湯気が出ている／肩のこりが、仕事をした形をしている／「了解です」を、心をこめて打った／8割できたら、もう10割みたいなもの／ペンか、キーボードか、何かがあなたに感謝している／集中した。たぶん7分くらい。すごい7分だった／後回しにしたことを、後でやった／人の話を、最後のほうまで聞いた／わからないことを、わからないと言えた／昨日の自分に、見せてやりたい／休憩の取り方までプロ／背中が語っている。「帰りたい」と／だれかの一日が、あなたのせいで少し楽になった'),
+'失敗した':L('失敗した。つまり、やってみた／転び方に、センスがある／気づいた。気づかない人もいるのに／次の人のために、穴の場所を教えてくれた／「やっちゃった」と言えた／まだここにいる。逃げなかった／失敗の話が、またひとつ増えた。飲み会で強い／反省している。その顔がもう立派／世界は、まだ続いている。被害は軽い／今日のあなたは、昨日より1回ぶんくわしい／やらかしのスケールが、ちょうどいい／床にも、いい経験になった／ころんだ場所が、次のスタートになる／「まあいいか」と言うまでが早い／謝れた。声が出ていた／人間らしさが満点／その失敗、10年後には鉄板ネタ／顔が赤い。血のめぐりがいい／被害者がだいたい自分だけ。やさしい／やり直せる失敗を選ぶセンスがある／ネジが1本あまった。でも動いている'),
+'休んだ':L('休んだ。体の言うことが聞けた／横になる角度が完璧／何もしない勇気があった／ソファとの一体感がすごい／充電している。スマホより先に自分を／ごろごろの、転がり方がいい／予定を入れなかった。英断／お茶を飲んだ。湯のみも本望／ため息が深い。肺活量がすごい／休みを休みとして使った。使い方が正しい／布団の温度を、一人で上げきった／「明日やる」と、はっきり決めた／ひざに毛布。完全装備／時計を見なかった。自由だ／電池が切れる前に止まれた／ぐうたらの教科書に載る姿勢／猫が見たら、弟子入りする／何もない予定を、守りきった／パジャマで過ごした。服も休めた／スイッチを切れる人は、入れることもできる'),
+'ごはん食べた':L('食べた。体がいま拍手している／よくかんだ。たぶん／おはしを、2本とも使いこなした／おいしいものを、おいしいと思えた／あたたかいうちに食べようとした／こぼしたとしても、9割は口に入った／いただきますを、心のどこかで言った／冷蔵庫のものを、救った／作った人が、いまごろにっこりしている／おかわりを考えた。前向きだ／箸とスプーンを、まちがえなかった／米粒ひとつに、7人くらいの神様がよろこんだ／しょうゆの量が絶妙／飲みこむタイミングが完璧／野菜が視界に入っていた／レンジを、残り1秒で止めた／熱いと知りながら、いった／最後の一口の選び方が美しい／胃が「任せろ」と言っている／おいしい顔ができている／カップ麺の3分を、待てた')};
+// たまに（6回に1回くらい）出る、テキトーなやつ
+const ZATSU=[L('なんか、いい／えーと、その、あれが、すごい／（台本をなくしました）とにかく／よく見てないけど／右ひじの感じが／前の人にも同じことを言いましたが／理由はあとで考えます／たぶん、あなたが一番／すみません、寝てました。えーと／以下同文／ほめろと言われたので／全体的に／ここに理由が入ります／見なくてもわかる／昨日のぶんも、まとめて／聞いてなかったけど、たぶん／あれをああして、ああなった'),L('えらいえらい。／はい、すごい。／いいと思います。／えらい（適当）。／すごいやつ。／よっ。／花まる（使い回し）。／えら。／すごーい（棒読み）。／うん、えらい。知らんけど。／100点（満点は不明）。')];
+const BIG=[L('えらい。／すごい。／いいね。／さすが。／花まる。／よっ、名人。／お上手。／ナイス。／それでいい。／最高か。／ごうかく。／ありがとう。／つよい。／ちゃんとしてる。'),L('めちゃくちゃえらい！／天才では！？／もう優勝！／拍手がとまらない！／お見事すぎる！／今日のMVP！／握手してください！／満点こえた！／プロの犯行！／ファンになりました！／鳥肌がたった！／弟子にしてください！／くす玉を割ります！／親に報告します！'),L('国宝！！／銅像たてよう！！／教科書にのる！！／全米が泣いた！！／切手になる！！／祝日にしよう！！／駅の名前になる！！／お札に印刷しよう！！／記念切手シート！！／映画化決定！！／博物館に入れよう！！／国が動いた！！／校歌に入れよう！！／富士山がお辞儀した！！'),L('宇宙がほめてる！！！／えらさで停電した！！！／ノーベルえらい賞！！！／歴史が2つに割れた！！！／太陽がメモしてる！！！／えらすぎて、もう怖い！！！／銀河に名前がつく！！！／えらさで床が抜けた！！！／未来人が見に来てる！！！／恐竜も見たかったはず！！！／重力が拍手してる！！！／この機械、もう限界です！！！／ほめ言葉、在庫切れ！！！／月が満ちた！！！')];
+const SITS=Object.keys(WHY);
+const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let sit=SITS[0],n=0,last={},cur=null,sound=get('homeru-sound','1')!=='0';$('name').value=get('homeru-name','');$('did').value=get('homeru-did','');
+const lv=()=>n<4?0:n<10?1:n<20?2:3,one=(k,a)=>{let v;do v=pick(a);while(a.length>1&&v===last[k]);last[k]=v;return v};
+const who=()=>$('name').value.trim();
+
+/* ---------- 機械 ---------- */
+function bot(l,label){
+ const I='#2a1c5e',eye=[`<path d="M163 88q11-15 22 0M215 88q11-15 22 0" fill="none" stroke="#fff" stroke-width="7"/><path d="M182 107q18 17 36 0" fill="none" stroke="#fff" stroke-width="7"/>`,
+ `<g fill="#fff"><circle cx="174" cy="84" r="11"/><circle cx="226" cy="84" r="11"/><path d="M178 102h44q-2 24-22 24t-22-24z"/></g><circle cx="177" cy="81" r="4" fill="${I}"/><circle cx="229" cy="81" r="4" fill="${I}"/>`,
+ `<path d="M163 84q11-15 22 0M215 84q11-15 22 0" fill="none" stroke="#fff" stroke-width="7"/><path d="M176 100h48q-2 28-24 28t-24-28z" fill="#fff"/><path d="M166 92q-9 17-1 26 11 1 9-11zM234 92q9 17 1 26-11 1-9-11z" fill="#6fd3ff"/>`,
+ `<path d="M174 68l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1zM226 68l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f"/><path d="M174 103h52q-2 28-26 28t-26-28z" fill="#ff7f8b"/>`][l];
+ const steam=l===3?`<g fill="#fff" opacity=".9"><circle cx="112" cy="52" r="15"/><circle cx="94" cy="36" r="11"/><circle cx="288" cy="52" r="15"/><circle cx="306" cy="36" r="11"/></g>`:'';
+ const arm=(x,s,id)=>`<g id="${id}"><path d="M${x} 190Q${x-s*44} 196 ${x-s*52} ${148-l*5}" fill="none" stroke="#7d8ac7" stroke-width="16"/><path d="M${x} 190Q${x-s*44} 196 ${x-s*52} ${148-l*5}" fill="none" stroke="#a7b2e6" stroke-width="6"/><g transform="translate(${x-s*53} ${132-l*5})"><circle r="24" fill="#fff"/><path d="M${s*8} -23A24 24 0 0 ${s>0?1:0} ${s*2} 24A34 34 0 0 0 ${s*8} -23Z" fill="#d8d3ee"/><path d="M-10 -20v-16M0 -23v-17M10 -20v-16" stroke="#fff" stroke-width="11"/><path d="M${s*21} -4l${s*13} -9" stroke="#fff" stroke-width="11"/></g></g>`;
+ return `<ellipse cx="200" cy="291" rx="128" ry="9" fill="#9885e6"/>${steam}${arm(112,1,'armL')}${arm(288,-1,'armR')}<g id="body" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M200 40V16" stroke="#7d8ac7" stroke-width="7"/><circle cx="200" cy="12" r="10" fill="#ff4d5e"/><circle cx="197" cy="9" r="3" fill="#fff" opacity=".8"/>
+ <rect x="152" y="262" width="34" height="28" rx="8" fill="#7d8ac7"/><rect x="214" y="262" width="34" height="28" rx="8" fill="#6673b3"/>
+ <rect x="104" y="150" width="192" height="122" rx="26" fill="#ffd23f"/><path d="M254 150h16q26 0 26 26v70q0 26-26 26h-32q22-60 16-122z" fill="#eda91c"/><path d="M118 172v36" stroke="#fff3b8" stroke-width="8"/>
+ <rect x="126" y="38" width="148" height="112" rx="24" fill="#ffd23f"/><path d="M250 38q24 0 24 24v64q0 24-24 24h-20q30-50 20-112z" fill="#eda91c"/><rect x="140" y="52" width="120" height="84" rx="16" fill="${I}"/><path d="M150 72q2-10 12-11" fill="none" stroke="#7b68cf" stroke-width="5"/>
+ ${eye}<rect x="110" y="78" width="16" height="34" rx="6" fill="#7d8ac7"/><rect x="274" y="78" width="16" height="34" rx="6" fill="#6673b3"/></g>
+ <g id="btn" role="button" tabindex="0" aria-label="${label}"><ellipse cx="200" cy="224" rx="66" ry="42" fill="#5b48a8"/><ellipse cx="200" cy="222" rx="59" ry="36" fill="#a82335"/><g id="cap"><ellipse cx="200" cy="211" rx="59" ry="36" fill="#ff4d5e"/><path d="M160 199q14-15 42-16" fill="none" stroke="#ffb3ba" stroke-width="6" stroke-linecap="round"/><text x="200" y="221" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="'RocknRoll One','M PLUS Rounded 1c',sans-serif">${label}</text></g></g>`;
+}
+const paint=()=>{const f=document.activeElement?.id==='btn';$('bot').innerHTML=bot(n?lv():0,n===0?'ほめて':n<10?'もっと':n<20?'もっと！':'まだ！？');if(f)$('btn').focus({preventScroll:true})};
+
+/* ---------- ほめる ---------- */
+function praise(custom){
+ n++;const l=lv(),z=n>2&&Math.random()<.17;let why=custom?pick([`「${custom}」。それを、本当にやった`,`「${custom}」だって！？`,`「${custom}」。ふつうはできない`,`「${custom}」。聞いただけで泣きそう`,`「${custom}」。ニュース速報が出る`,`「${custom}」。手つきが目に浮かぶ`,`「${custom}」って、あの！？`,`「${custom}」。歴史の教科書に1行ふえた`,`「${custom}」。もう一回言って。いい響き`,`「${custom}」。それができる人、近所で見たことない`]):one(z?'z':sit,z?ZATSU[0]:WHY[sit]);if(!/[。！？]$/.test(why))why+=z&&!custom?'、':'。';
+ if(custom&&!/[。！？]$/.test(why))why+='。';const big=z?one('zb',ZATSU[1]):one('b'+l,BIG[l]);cur={why,big,custom,sit,zatsu:z&&!custom};
+ $('why').textContent=(who()?who()+'さん、':'')+why;$('big').textContent=big;const b=$('bub').classList;b.remove('p');paint();void $('bub').offsetWidth;b.add('p');
+ const a=$('app').classList;a.remove('go');void $('app').offsetWidth;a.add('go');party(l);jingle(l);speak((who()?who()+'さん、':'')+why+big);
+}
+function party(l){const k=[0,14,30,54][l],C=['#ffd23f','#ff4d5e','#fff','#4fd1c5','#2a1c5e'];$('conf').innerHTML=Array.from({length:k},()=>`<i style="left:${Math.random()*100}%;background:${pick(C)};--t:${(1.2+Math.random()*1.3).toFixed(2)}s;--x:${(Math.random()*120-60)|0}px"></i>`).join('')}
+$('bot').addEventListener('click',e=>{if(e.target.closest('#btn')||e.target.closest('#body'))praise()});
+$('bot').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='btn'){e.preventDefault();if(!e.repeat)praise()}});
+$('pick').innerHTML=SITS.map(s=>`<button aria-pressed="${s===sit}">${s}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;sit=b.textContent;for(const x of $('pick').children)x.setAttribute('aria-pressed',x===b);praise()};
+// つらい気持ちが書かれたときは、ふざけてほめない
+const HELP=/死にたい|しにたい|死のう|消えたい|きえたい|いなくなりたい|自殺|自傷|リスカ|リストカット|殺し|殺す|殴っ|虐待/;
+$('f1').onsubmit=e=>{e.preventDefault();const t=$('did').value.trim().replace(/[。！!]+$/,'');if(!t){praise();return}
+ if(HELP.test(t)){cur=null;n=0;$('conf').replaceChildren();$('app').classList.remove('go');paint();try{speechSynthesis.cancel()}catch(_){}$('why').innerHTML='ここは、ふざけてほめるだけの機械です。それは、だれかにちゃんと聞いてほしいことだと思います。身近な人や、<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">相談できる窓口</a>に話してみてください。';$('big').textContent='';return}
+ $('did').blur();praise(t)};
+$('did').oninput=()=>put('homeru-did',$('did').value);$('name').oninput=()=>put('homeru-name',$('name').value);
+
+/* ---------- 音と声 ---------- */
+let ac,out;function au(){if(!sound)return null;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination)}if(ac.state!=='running')ac.resume();return ac}catch(e){return null}}
+for(const e of['pointerup','touchend','click'])addEventListener(e,()=>au(),{passive:true});
+function bp(ty,a,b,t,d,v){const o=ac.createOscillator(),g=ac.createGain();t+=ac.currentTime+.005;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+const jingle=l=>{if(au())[[0,7],[0,4,7],[0,4,7,12],[0,4,7,12,16,19,24]][l].forEach((s,i)=>bp('triangle',587*2**(s/12),587*2**(s/12),i*.075,.28,.2))};
+function speak(t){if(!sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[「」]/g,'').replace(/[！？]+/g,'！'));u.lang='ja-JP';const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang));if(v)u.voice=v;u.rate=1.08+lv()*.06;u.pitch=1.1+lv()*.15;speechSynthesis.speak(u)}catch(e){}}
+const snd=()=>$('sound').textContent='声：'+(sound?'あり':'なし');$('sound').onclick=()=>{sound=!sound;put('homeru-sound',sound?'1':'0');snd();if(!sound)try{speechSynthesis.cancel()}catch(e){}else jingle(1)};snd();
+
+/* ---------- 表彰状 ---------- */
+let blob=null,url='',dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+// 画像に使う文字のフォントを、全部読み込んでから描く（一部の字だけ別の書体になるのを防ぐ）
+const fonts=(...a)=>Promise.race([Promise.all(a.map(([f,t])=>document.fonts.load(f,t).catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
+const HEAD=/^[、。」』！？っゃゅょー]/;
+function wrap(g,t,w){const seg=self.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(x=>x.segment):[...t],ws=[],o=[];for(const c of seg)ws.length&&(HEAD.test(c)||/^[ぁ-ん]{1,2}$/.test(c)||/[「]$/.test(ws.at(-1)))?ws[ws.length-1]+=c:ws.push(c);let l='';
+ for(let c of ws){while(g.measureText(c).width>w){let k=c.length;while(g.measureText(l+c.slice(0,k)).width>w&&k>1)k--;o.push(l+c.slice(0,k));l='';c=c.slice(k)}if(l&&g.measureText(l+c).width>w){o.push(l);l=''}l+=c}if(l)o.push(l);return o}
+$('f2').onsubmit=async e=>{e.preventDefault();if(!cur)praise();
+ await fonts(['60px "Yuji Syuku"','表彰状殿褒あなたは「」を、本当にやりました。よってここに理由ともかく全力でほめます。だけの機械年月日0123456789これ見ているかったす'+who()+cur.why+cur.big+(cur.custom||'')]);
+ const W=1400,H=1000,o=document.createElement('canvas'),g=o.getContext('2d'),F='"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif';o.width=W;o.height=H;
+ g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);for(const[m,w,c]of[[28,20,'#c9992e'],[58,4,'#c9992e'],[74,10,'#e8c566']]){g.strokeStyle=c;g.lineWidth=w;g.strokeRect(m,m,W-m*2,H-m*2)}
+ g.fillStyle='#c9992e';for(const[x,y]of[[74,74],[W-74,74],[74,H-74],[W-74,H-74]]){g.beginPath();g.arc(x,y,30,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.fillStyle='#c9992e'}
+ g.textBaseline='middle';g.textAlign='center';g.fillStyle='#241a12';g.font='118px '+F;[...'表彰状'].forEach((c,i)=>g.fillText(c,W/2+(i-1)*215,205));
+ g.font='66px '+F;g.textAlign='right';const nm=(who()||'これを見ているあなた')+'　殿';g.fillText(nm,W-170,335,900);
+ let z=56,ls;const body='あなたは'+(cur.custom?`「${cur.custom}」を、本当にやりました。`:cur.zatsu?'、'+cur.why.replace(/[、。]$/,'')+'、よかったです。':cur.why.replace(/。$/,'')+'。')+'よってここに、理由はともかく、全力でほめます。';do{g.font=z+'px '+F;ls=wrap(g,body,W-350);z-=3}while(ls.length>4||ls.length*(z+3)*1.5>330);g.textAlign='left';ls.forEach((l,i)=>g.fillText(l,175,450+i*(z+3)*1.5));
+ g.fillStyle='#c3272b';g.textAlign='left';g.font='78px '+F;g.save();g.translate(170,835);g.rotate(-.03);g.fillText(cur.big,0,0,560);g.restore();
+ const d=new Date();g.fillStyle='#241a12';g.textAlign='right';g.font='38px '+F;g.fillText(`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,W-300,785);g.font='46px '+F;g.fillText('ほめるだけの機械',W-300,850);
+ g.save();g.translate(W-215,815);g.rotate(.06);g.strokeStyle='#d02a2a';g.lineWidth=9;g.strokeRect(-58,-58,116,116);g.fillStyle='#d02a2a';g.textAlign='center';g.font='88px '+F;g.fillText('褒',0,4);g.restore();
+ o.toBlob(b=>{blob=b;$('keep').hidden=!b;if(b){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pic').src=url;$('msg').textContent='おめでとうございます。'}else $('msg').textContent='うまく作れませんでした。もう一度ためしてください';$('ph').hidden=false;$(b?'keep':'pc').focus({preventScroll:true});jingle(3)},'image/png');
+};
+const shut=()=>{$('ph').hidden=true;$('cert').focus({preventScroll:true})};$('pc').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ph').hidden)shut()});
+$('keep').onclick=async()=>{
+ const fn='hyoshojo-'+Date.now()+'.png',ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),hand='画像を長押し（パソコンは右クリック）して保存してください';
+ try{if(window.claude){if(!dl){$('msg').textContent=hand;return}await dl.save({filename:fn,data:blob});$('msg').textContent='保存しました。保存できて、えらい。';return}
+  const f=new File([blob],fn,{type:'image/png'});if(ios&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
+  const a=document.createElement('a');a.href=url;a.download=fn;document.body.append(a);a.click();a.remove();$('msg').textContent='ダウンロードに保存しました。えらい。'}catch(e){$('msg').textContent=e?.name==='AbortError'?'':hand}
+};
+paint();
+}
+</script>
+</body>
+</html>
