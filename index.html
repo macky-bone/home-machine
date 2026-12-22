@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>褒めマシーン</title>
-<meta name="claude:search" content="ボタンを押すと、息をしているだけでも全力でほめてくれるロボット。起きた、働いた、失敗したなどの場面や自分で書いたことをほめ、声でも読み上げ、最後は名前入りの表彰状を画像で保存できる。押すほど大げさになる、ゆるい自己肯定ジョークツール。">
+<meta name="claude:search" content="ボタンを押すと、息をしているだけでも全力でほめてくれるロボット。起きた、働いた、失敗したなどの場面や自分で書いたことをほめ、最後は名前入りの表彰状を画像で保存できる。押すほど大げさになる、ゆるい自己肯定ジョークツール。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=M+PLUS+Rounded+1c:wght@700;900&family=Yuji+Syuku&display=swap">
 <style>
 :root{color-scheme:light;--bg:#b7a4ff;--ink:#2a1c5e;--yel:#ffd23f;--red:#ff4d5e;--paper:#fffdf6;--d:"RocknRoll One","M PLUS Rounded 1c",sans-serif}
@@ -49,7 +49,7 @@ form button{background:var(--yel);border-radius:14px;padding:0 15px;font-weight:
 @media(max-height:600px){#bub{min-height:92px;padding:6px 14px 8px}#pick button,input,form button{min-height:44px}}
 </style>
 <div id="app">
-  <header><h1>褒めマシーン</h1><button id="sound">声：あり</button></header>
+  <header><h1>褒めマシーン</h1><button id="sound">音：あり</button></header>
   <div id="bub" role="status"><p id="why">おなかのボタンを押してください。</p><p id="big">ほめます。</p></div>
   <svg id="bot" viewBox="0 0 400 300"></svg>
   <div id="pick" role="group" aria-label="どんなとき？"></div>
@@ -109,7 +109,7 @@ function praise(custom){
  n++;const l=lv(),z=n>2&&Math.random()<.17;let why=custom?pick([`「${custom}」。それを、本当にやった`,`「${custom}」だって！？`,`「${custom}」。ふつうはできない`,`「${custom}」。聞いただけで泣きそう`,`「${custom}」。ニュース速報が出る`,`「${custom}」。手つきが目に浮かぶ`,`「${custom}」って、あの！？`,`「${custom}」。歴史の教科書に1行ふえた`,`「${custom}」。もう一回言って。いい響き`,`「${custom}」。それができる人、近所で見たことない`]):one(z?'z':sit,z?ZATSU[0]:WHY[sit]);if(!/[。！？]$/.test(why))why+=z&&!custom?'、':'。';
  if(custom&&!/[。！？]$/.test(why))why+='。';const big=z?one('zb',ZATSU[1]):one('b'+l,BIG[l]);cur={why,big,custom,sit,zatsu:z&&!custom};
  $('why').textContent=(who()?who()+'さん、':'')+why;$('big').textContent=big;const b=$('bub').classList;b.remove('p');paint();void $('bub').offsetWidth;b.add('p');
- const a=$('app').classList;a.remove('go');void $('app').offsetWidth;a.add('go');party(l);jingle(l);speak((who()?who()+'さん、':'')+why+big);
+ const a=$('app').classList;a.remove('go');void $('app').offsetWidth;a.add('go');party(l);jingle(l);
 }
 function party(l){const k=[0,14,30,54][l],C=['#ffd23f','#ff4d5e','#fff','#4fd1c5','#2a1c5e'];$('conf').innerHTML=Array.from({length:k},()=>`<i style="left:${Math.random()*100}%;background:${pick(C)};--t:${(1.2+Math.random()*1.3).toFixed(2)}s;--x:${(Math.random()*120-60)|0}px"></i>`).join('')}
 $('bot').addEventListener('click',e=>{if(e.target.closest('#btn')||e.target.closest('#body'))praise()});
@@ -119,17 +119,16 @@ $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;sit=b.text
 // つらい気持ちが書かれたときは、ふざけてほめない
 const HELP=/死にたい|しにたい|死のう|消えたい|きえたい|いなくなりたい|自殺|自傷|リスカ|リストカット|殺し|殺す|殴っ|虐待/;
 $('f1').onsubmit=e=>{e.preventDefault();const t=$('did').value.trim().replace(/[。！!]+$/,'');if(!t){praise();return}
- if(HELP.test(t)){cur=null;n=0;$('conf').replaceChildren();$('app').classList.remove('go');paint();try{speechSynthesis.cancel()}catch(_){}$('why').innerHTML='ここは、ふざけて褒める「褒めマシーン」です。それは、だれかにちゃんと聞いてほしいことだと思います。身近な人や、<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">相談できる窓口</a>に話してみてください。';$('big').textContent='';return}
+ if(HELP.test(t)){cur=null;n=0;$('conf').replaceChildren();$('app').classList.remove('go');paint();$('why').innerHTML='ここは、ふざけて褒める「褒めマシーン」です。それは、だれかにちゃんと聞いてほしいことだと思います。身近な人や、<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">相談できる窓口</a>に話してみてください。';$('big').textContent='';return}
  $('did').blur();praise(t)};
 $('did').oninput=()=>put('homeru-did',$('did').value);$('name').oninput=()=>put('homeru-name',$('name').value);
 
-/* ---------- 音と声 ---------- */
+/* ---------- 音 ---------- */
 let ac,out;function au(){if(!sound)return null;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination)}if(ac.state!=='running')ac.resume();return ac}catch(e){return null}}
 for(const e of['pointerup','touchend','click'])addEventListener(e,()=>au(),{passive:true});
 function bp(ty,a,b,t,d,v){const o=ac.createOscillator(),g=ac.createGain();t+=ac.currentTime+.005;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
 const jingle=l=>{if(au())[[0,7],[0,4,7],[0,4,7,12],[0,4,7,12,16,19,24]][l].forEach((s,i)=>bp('triangle',587*2**(s/12),587*2**(s/12),i*.075,.28,.2))};
-function speak(t){if(!sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[「」]/g,'').replace(/[！？]+/g,'！'));u.lang='ja-JP';const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang));if(v)u.voice=v;u.rate=1.08+lv()*.06;u.pitch=1.1+lv()*.15;speechSynthesis.speak(u)}catch(e){}}
-const snd=()=>$('sound').textContent='声：'+(sound?'あり':'なし');$('sound').onclick=()=>{sound=!sound;put('homeru-sound',sound?'1':'0');snd();if(!sound)try{speechSynthesis.cancel()}catch(e){}else jingle(1)};snd();
+const snd=()=>$('sound').textContent='音：'+(sound?'あり':'なし');$('sound').onclick=()=>{sound=!sound;put('homeru-sound',sound?'1':'0');snd();if(sound)jingle(1)};snd();
 
 /* ---------- 表彰状 ---------- */
 let blob=null,url='',dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
