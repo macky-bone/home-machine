@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ほめるだけの機械</title>
+<title>褒めマシーン</title>
 <meta name="claude:search" content="ボタンを押すと、息をしているだけでも全力でほめてくれるロボット。起きた、働いた、失敗したなどの場面や自分で書いたことをほめ、声でも読み上げ、最後は名前入りの表彰状を画像で保存できる。押すほど大げさになる、ゆるい自己肯定ジョークツール。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=M+PLUS+Rounded+1c:wght@700;900&family=Yuji+Syuku&display=swap">
 <style>
@@ -48,7 +48,7 @@ form button{background:var(--yel);border-radius:14px;padding:0 15px;font-weight:
 @media(max-height:600px){#bub{min-height:92px;padding:6px 14px 8px}#pick button,input,form button{min-height:44px}}
 </style>
 <div id="app">
-  <header><h1>ほめるだけの機械</h1><button id="sound">声：あり</button></header>
+  <header><h1>褒めマシーン</h1><button id="sound">声：あり</button></header>
   <div id="bub" role="status"><p id="why">おなかのボタンを押してください。</p><p id="big">ほめます。</p></div>
   <svg id="bot" viewBox="0 0 400 300"></svg>
   <div id="pick" role="group" aria-label="どんなとき？"></div>
@@ -118,7 +118,7 @@ $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;sit=b.text
 // つらい気持ちが書かれたときは、ふざけてほめない
 const HELP=/死にたい|しにたい|死のう|消えたい|きえたい|いなくなりたい|自殺|自傷|リスカ|リストカット|殺し|殺す|殴っ|虐待/;
 $('f1').onsubmit=e=>{e.preventDefault();const t=$('did').value.trim().replace(/[。！!]+$/,'');if(!t){praise();return}
- if(HELP.test(t)){cur=null;n=0;$('conf').replaceChildren();$('app').classList.remove('go');paint();try{speechSynthesis.cancel()}catch(_){}$('why').innerHTML='ここは、ふざけてほめるだけの機械です。それは、だれかにちゃんと聞いてほしいことだと思います。身近な人や、<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">相談できる窓口</a>に話してみてください。';$('big').textContent='';return}
+ if(HELP.test(t)){cur=null;n=0;$('conf').replaceChildren();$('app').classList.remove('go');paint();try{speechSynthesis.cancel()}catch(_){}$('why').innerHTML='ここは、ふざけて褒める「褒めマシーン」です。それは、だれかにちゃんと聞いてほしいことだと思います。身近な人や、<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">相談できる窓口</a>に話してみてください。';$('big').textContent='';return}
  $('did').blur();praise(t)};
 $('did').oninput=()=>put('homeru-did',$('did').value);$('name').oninput=()=>put('homeru-name',$('name').value);
 
@@ -138,7 +138,7 @@ const HEAD=/^[、。」』！？っゃゅょー]/;
 function wrap(g,t,w){const seg=self.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(x=>x.segment):[...t],ws=[],o=[];for(const c of seg)ws.length&&(HEAD.test(c)||/^[ぁ-ん]{1,2}$/.test(c)||/[「]$/.test(ws.at(-1)))?ws[ws.length-1]+=c:ws.push(c);let l='';
  for(let c of ws){while(g.measureText(c).width>w){let k=c.length;while(g.measureText(l+c.slice(0,k)).width>w&&k>1)k--;o.push(l+c.slice(0,k));l='';c=c.slice(k)}if(l&&g.measureText(l+c).width>w){o.push(l);l=''}l+=c}if(l)o.push(l);return o}
 $('f2').onsubmit=async e=>{e.preventDefault();if(!cur)praise();
- await fonts(['60px "Yuji Syuku"','表彰状殿褒あなたは「」を、本当にやりました。よってここに理由ともかく全力でほめます。だけの機械年月日0123456789これ見ているかったす'+who()+cur.why+cur.big+(cur.custom||'')]);
+ await fonts(['60px "Yuji Syuku"','表彰状殿褒あなたは「」を、本当にやりました。よってここに理由ともかく全力でほめます。マシーン年月日0123456789これ見ているかったす'+who()+cur.why+cur.big+(cur.custom||'')]);
  const W=1400,H=1000,o=document.createElement('canvas'),g=o.getContext('2d'),F='"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif';o.width=W;o.height=H;
  g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);for(const[m,w,c]of[[28,20,'#c9992e'],[58,4,'#c9992e'],[74,10,'#e8c566']]){g.strokeStyle=c;g.lineWidth=w;g.strokeRect(m,m,W-m*2,H-m*2)}
  g.fillStyle='#c9992e';for(const[x,y]of[[74,74],[W-74,74],[74,H-74],[W-74,H-74]]){g.beginPath();g.arc(x,y,30,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.fillStyle='#c9992e'}
@@ -146,7 +146,7 @@ $('f2').onsubmit=async e=>{e.preventDefault();if(!cur)praise();
  g.font='66px '+F;g.textAlign='right';const nm=(who()||'これを見ているあなた')+'　殿';g.fillText(nm,W-170,335,900);
  let z=56,ls;const body='あなたは'+(cur.custom?`「${cur.custom}」を、本当にやりました。`:cur.zatsu?'、'+cur.why.replace(/[、。]$/,'')+'、よかったです。':cur.why.replace(/。$/,'')+'。')+'よってここに、理由はともかく、全力でほめます。';do{g.font=z+'px '+F;ls=wrap(g,body,W-350);z-=3}while(ls.length>4||ls.length*(z+3)*1.5>330);g.textAlign='left';ls.forEach((l,i)=>g.fillText(l,175,450+i*(z+3)*1.5));
  g.fillStyle='#c3272b';g.textAlign='left';g.font='78px '+F;g.save();g.translate(170,835);g.rotate(-.03);g.fillText(cur.big,0,0,560);g.restore();
- const d=new Date();g.fillStyle='#241a12';g.textAlign='right';g.font='38px '+F;g.fillText(`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,W-300,785);g.font='46px '+F;g.fillText('ほめるだけの機械',W-300,850);
+ const d=new Date();g.fillStyle='#241a12';g.textAlign='right';g.font='38px '+F;g.fillText(`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,W-300,785);g.font='46px '+F;g.fillText('褒めマシーン',W-300,850);
  g.save();g.translate(W-215,815);g.rotate(.06);g.strokeStyle='#d02a2a';g.lineWidth=9;g.strokeRect(-58,-58,116,116);g.fillStyle='#d02a2a';g.textAlign='center';g.font='88px '+F;g.fillText('褒',0,4);g.restore();
  o.toBlob(b=>{blob=b;$('keep').hidden=!b;if(b){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pic').src=url;$('msg').textContent='おめでとうございます。'}else $('msg').textContent='うまく作れませんでした。もう一度ためしてください';$('ph').hidden=false;$(b?'keep':'pc').focus({preventScroll:true});jingle(3)},'image/png');
 };
